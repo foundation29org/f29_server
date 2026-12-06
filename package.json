@@ -19,7 +19,7 @@
     "express": "^4.22.3",
     "express-fileupload": "^1.5.2",
     "express-handlebars": "^8.0.2",
-    "mongoose": "^8.24.8",
+    "mongoose": "^8.24.10",
     "nodemailer": "^10.0.16",
     "nodemailer-express-handlebars": "^7.0.0",
     "stripe": "^22.2.2"
