@@ -59,11 +59,15 @@ function buildMessages(book, question, chunks, lang, isComplexSearch) {
   ]
 }
 
+const MAX_QUESTION_CHARS = 1000
+
 async function askBook(book, req, res) {
   try {
-    const { question, lang, isComplexSearch } = req.body
-    if (typeof question !== 'string' || !question.trim()) {
-      return res.status(400).send({ msg: 'question is required', status: 400 })
+    const { question, lang } = req.body
+    // La web siempre manda isComplexSearch: false; se ignora para que nadie pida respuestas largas
+    const isComplexSearch = false
+    if (typeof question !== 'string' || !question.trim() || question.length > MAX_QUESTION_CHARS) {
+      return res.status(400).send({ msg: `question must be a string of 1-${MAX_QUESTION_CHARS} characters`, status: 400 })
     }
 
     const chunks = await searchBook(book, question)
