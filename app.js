@@ -42,7 +42,8 @@ app.post(
 
 app.use(bodyParser.urlencoded({limit: '10mb', extended: false}))
 app.use(bodyParser.json({limit: '10mb'}))
-app.use(fileUpload());
+// 20 MB por fichero, como el tope de la evaluación de grado (controllers/evalgrado.js)
+app.use(fileUpload({ limits: { fileSize: 20 * 1024 * 1024 }, abortOnLimit: true }));
 app.use(setCrossDomain);
 
 // use the forward slash with the module api api folder created routes
