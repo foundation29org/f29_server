@@ -20,10 +20,6 @@ const form_recognizer_endpoint = config.FORM_RECOGNIZER_ENDPOINT;
 
 
 async function calliaClaro(req, res) {
-	console.log('🔍 req.files:', req.files);
-	console.log('🔍 req.body:', req.body);
-	console.log('🔍 req.headers:', req.headers);
-	
 	if (!req.files || Object.keys(req.files).length === 0) {
         return res.status(400).json({ error: 'No file provided.' })
       }
