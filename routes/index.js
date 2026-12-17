@@ -10,7 +10,6 @@ const evalGradoCtrl = require('../controllers/evalgrado')
 const apadrinaCtrl = require('../controllers/apadrina')
 const sponsorshipsCtrl = require('../controllers/sponsorships')
 const ambassadorsCtrl = require('../controllers/ambassadors')
-const liveStatsCtrl = require('../controllers/liveStats')
 const cors = require('cors');
 
 const api = express.Router()
@@ -68,11 +67,5 @@ api.post('/apadrina/ambassadors', corsWithOptions, checkApiKey, ambassadorsCtrl.
 api.post('/sponsorships', corsWithOptions, checkApiKey, sponsorshipsCtrl.createSponsorship)
 api.get('/sponsorships/stats', corsWithOptions, checkApiKey, sponsorshipsCtrl.getStats)
 api.post('/sponsorships/webhook/donorbox', corsWithOptions, sponsorshipsCtrl.donorboxWebhook)
-
-// Apadrina live activity (DxGPT push + public read via Next proxy)
-api.post('/live-events', corsWithOptions, checkApiKey, liveStatsCtrl.createLiveEvent)
-api.get('/live/recent', corsWithOptions, checkApiKey, liveStatsCtrl.getRecent)
-api.get('/live/stats', corsWithOptions, checkApiKey, liveStatsCtrl.getStats)
-api.post('/live/stats/import', corsWithOptions, checkApiKey, liveStatsCtrl.importStats)
 
 module.exports = api
