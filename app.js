@@ -63,4 +63,16 @@ app.use(express.static(spaRoot));
 app.get('*', function (req, res, next) {
     res.sendFile(path.join(spaRoot, 'index.html'));
  });
+
+// Errores de Express (JSON mal formado, cuerpo demasiado grande, CORS...):
+// responder solo el código, sin traza ni rutas internas
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = Number(err.status || err.statusCode);
+  const code = status >= 400 && status < 600 ? status : 500;
+  if (code >= 500) console.error(err);
+  const messages = { 400: 'Bad request', 413: 'Payload too large', 415: 'Unsupported media type' };
+  res.status(code).json({ error: messages[code] || (code < 500 ? 'Request error' : 'Internal server error') });
+});
+
 module.exports = app
