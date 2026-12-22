@@ -25,9 +25,9 @@
     "stripe": "^22.2.2"
   },
   "devDependencies": {
-    "jasmine": "^6.1.0",
+    "jasmine": "^7.1.0",
     "nodemon": "^3.1.14",
-    "unpdf": "^1.8.1"
+    "unpdf": "^3.1.0"
   },
   "overrides": {
     "brace-expansion@5": "5.0.12",
