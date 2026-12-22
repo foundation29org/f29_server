@@ -4,13 +4,13 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── Stage 1: install production dependencies ──────────────────────────────────
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev
 
 # ── Stage 2: final runtime image ──────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 RUN addgroup -S nodejs && adduser -S nodeuser -G nodejs
