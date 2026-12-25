@@ -4,8 +4,6 @@ const f29azureService = require('../services/f29azure')
 const { generateAdaptedReport } = require('../services/iaClaroService');
 
 
-const sas = config.BLOB.SAS;
-const accountname = config.BLOB.NAMEBLOB;
 const form_recognizer_key = config.FORM_RECOGNIZER_KEY;
 const form_recognizer_endpoint = config.FORM_RECOGNIZER_ENDPOINT;
 
@@ -75,7 +73,7 @@ async function calliaClaro(req, res) {
             extractedText = formResult.data || ''
             console.log('📄 Texto extraído con Form Recognizer:', extractedText.length, 'caracteres')
           } catch (formError) {
-            console.error('Error en Form Recognizer:', formError)
+            console.error('Error en Form Recognizer:', formError.response?.status || formError.message)
             return res.status(500).json({
               error: 'Error extracting text from document with Form Recognizer'
             })
@@ -110,7 +108,7 @@ async function calliaClaro(req, res) {
         })
     
       } catch (error) {
-        console.error('❌ Error al procesar el informe:', error)
+        console.error('❌ Error al procesar el informe:', error.message)
         res.status(500).json({ 
           error: 'Internal server error processing the report.', 
           details: error.message 
@@ -123,14 +121,13 @@ async function saveBlob(containerName, blobUrl, file) {
       const result = await f29azureService.createBlob(containerName, blobUrl, file.data);
       return result;
     } catch (error) {
-      console.error('Error al guardar blob:', error);
+      console.error('Error al guardar blob:', error.message);
       return false;
     }
   }
 
 async function form_recognizer(userId, documentId, containerName, url) {
 	return new Promise(async (resolve, reject) => {
-	  const url2 = `https://${accountname}.blob.core.windows.net/${containerName}/${url}${sas}`;
 	  const modelId = "prebuilt-layout";
 	  const endpoint = form_recognizer_endpoint;
 	  const apiVersion = "2024-11-30";
@@ -139,9 +136,8 @@ async function form_recognizer(userId, documentId, containerName, url) {
 		`?_overload=analyzeDocument&api-version=${apiVersion}&outputContentFormat=markdown`;
   
 	  const headers = { 'Ocp-Apim-Subscription-Key': form_recognizer_key };
-	  const body = { urlSource: url2 };
-  
-	  axios.post(analyzeUrl, body, { headers })
+	  f29azureService.getReadUrl(containerName, url)
+		.then(urlSource => axios.post(analyzeUrl, { urlSource }, { headers }))
 		.then(async (resAnalyze) => {
 		  const operationLocation = resAnalyze.headers['operation-location'];
 		  let resultResponse;
@@ -162,7 +158,8 @@ async function form_recognizer(userId, documentId, containerName, url) {
 		  resolve(responseObj);
 		})
 		.catch(error => {
-		  console.error("Error in analyzing document:", error);
+		  // Sin el error completo: axios incluye en el la clave y la direccion firmada del fichero.
+		  console.error("Error in analyzing document:", error.response?.status || error.message);
 		  reject(error);
 		});
 	});

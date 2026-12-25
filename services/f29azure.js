@@ -72,7 +72,17 @@ async function downloadBlob(containerName, blobUrl) {
   });
 }
 
+// Direccion de un solo fichero, de solo lectura y valida 15 minutos.
+async function getReadUrl(containerName, blobUrl) {
+  return blobServiceClientGenomics.getContainerClient(containerName).getBlobClient(blobUrl).generateSasUrl({
+    permissions: storage.BlobSASPermissions.parse('r'),
+    protocol: storage.SASProtocol.Https,
+    expiresOn: new Date(Date.now() + 15 * 60 * 1000)
+  });
+}
+
 module.exports = {
+  getReadUrl,
   createContainers,
   createBlob,
   downloadBlob
