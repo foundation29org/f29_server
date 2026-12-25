@@ -34,12 +34,15 @@ function getStats(req, res) {
 }
 
 function donorboxWebhook(req, res) {
+  // Without a configured secret anyone could confirm a sponsorship: refuse, as the Stripe webhook does.
   const secret = config.DONORBOX_WEBHOOK_SECRET
-  if (secret) {
-    const provided = req.get('x-donorbox-secret') || req.query.secret
-    if (provided !== secret) {
-      return res.status(401).json({ error: 'invalid_webhook_secret' })
-    }
+  if (!secret) {
+    return res.status(503).json({ error: 'donorbox_webhook_not_configured' })
+  }
+  const provided = String(req.get('x-donorbox-secret') || req.query.secret || '')
+  const a = Buffer.from(provided), b = Buffer.from(secret)
+  if (a.length !== b.length || !require('crypto').timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: 'invalid_webhook_secret' })
   }
 
   sponsorshipService.confirmFromWebhook(req.body)
