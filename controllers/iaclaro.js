@@ -1,28 +1,16 @@
-const config = require('./../config');
-const axios = require('axios');
-const f29azureService = require('../services/f29azure')
+const { extractTextFromFile } = require('../services/evalgradoService');
 const { generateAdaptedReport } = require('../services/iaClaroService');
 
-
-const form_recognizer_key = config.FORM_RECOGNIZER_KEY;
-const form_recognizer_endpoint = config.FORM_RECOGNIZER_ENDPOINT;
-
-/**
- * Sends a file from Azure Blob Storage to Form Recognizer to extract text.
- * @param {string} userId
- * @param {string} documentId
- * @param {string} containerName
- * @param {string} url
- * @returns {Promise<Object>}
- */
-
-
+// El informe solo se trata en memoria: no se guarda en ningun sitio.
 async function calliaClaro(req, res) {
 	if (!req.files || Object.keys(req.files).length === 0) {
         return res.status(400).json({ error: 'No file provided.' })
       }
     
       const file = req.files.file
+      if (!file || Array.isArray(file)) {
+        return res.status(400).json({ error: 'Only one file is allowed.' })
+      }
       const allowedMimeTypes = [
         'application/pdf',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -34,50 +22,17 @@ async function calliaClaro(req, res) {
       }
     
       try {
-        console.log('🔄 Procesando archivo:', file.name, `(${file.size} bytes)`)
+        console.log('🔄 Procesando archivo:', `(${file.size} bytes)`)
         
-        // Generar nombre único para el archivo
-        const timestamp = Date.now()
-        const fileExtension = file.name.split('.').pop()
-        const fileName = `temp_${timestamp}.${fileExtension}`
-        
-        // Subir archivo al blob de Azure temporalmente
-        const containerName = config.BLOB.CONTAINER_PATIENTS
-        const blobUrl = `temp/${fileName}`
-        
-        const savedOk = await saveBlob(containerName, blobUrl, file)
-        if (!savedOk) {
-          return res.status(500).json({
-            error: 'Error saving file to storage'
-          })
-        }
-    
         let extractedText = ''
-    
-        // Verificar si es un archivo de texto
-        const isTextFile = file.mimetype === 'text/plain'
-        
-        if (isTextFile) {
-          // Extraer texto directamente de archivos .txt
-          extractedText = file.data.toString('utf8')
-          console.log('📄 Texto extraído directamente de archivo TXT')
-        } else {
-          // Usar Form Recognizer para extraer texto de PDFs, imágenes, etc.
-          try {
-            const formResult = await form_recognizer(
-              'system',
-              `doc_${timestamp}`,
-              containerName,
-              blobUrl
-            )
-            extractedText = formResult.data || ''
-            console.log('📄 Texto extraído con Form Recognizer:', extractedText.length, 'caracteres')
-          } catch (formError) {
-            console.error('Error en Form Recognizer:', formError.response?.status || formError.message)
-            return res.status(500).json({
-              error: 'Error extracting text from document with Form Recognizer'
-            })
-          }
+        try {
+          extractedText = await extractTextFromFile(file)
+        } catch (extractError) {
+          // Sin el error completo: axios incluye en el la clave del servicio.
+          console.error('Error al extraer el texto:', extractError.response?.status || extractError.message)
+          return res.status(500).json({
+            error: 'Error extracting text from document with Form Recognizer'
+          })
         }
     
         if (!extractedText || extractedText.trim().length < 10) {
@@ -110,61 +65,11 @@ async function calliaClaro(req, res) {
       } catch (error) {
         console.error('❌ Error al procesar el informe:', error.message)
         res.status(500).json({ 
-          error: 'Internal server error processing the report.', 
-          details: error.message 
+          error: 'Internal server error processing the report.'
         })
       }
 }
 
-async function saveBlob(containerName, blobUrl, file) {
-    try {
-      const result = await f29azureService.createBlob(containerName, blobUrl, file.data);
-      return result;
-    } catch (error) {
-      console.error('Error al guardar blob:', error.message);
-      return false;
-    }
-  }
-
-async function form_recognizer(userId, documentId, containerName, url) {
-	return new Promise(async (resolve, reject) => {
-	  const modelId = "prebuilt-layout";
-	  const endpoint = form_recognizer_endpoint;
-	  const apiVersion = "2024-11-30";
-	  const analyzeUrl =
-		`${endpoint}/documentintelligence/documentModels/${modelId}:analyze` +
-		`?_overload=analyzeDocument&api-version=${apiVersion}&outputContentFormat=markdown`;
-  
-	  const headers = { 'Ocp-Apim-Subscription-Key': form_recognizer_key };
-	  f29azureService.getReadUrl(containerName, url)
-		.then(urlSource => axios.post(analyzeUrl, { urlSource }, { headers }))
-		.then(async (resAnalyze) => {
-		  const operationLocation = resAnalyze.headers['operation-location'];
-		  let resultResponse;
-		  do {
-			resultResponse = await axios.get(operationLocation, { headers });
-			if (resultResponse.data.status !== 'running') break;
-			await new Promise(r => setTimeout(r, 1000));
-		  } while (true);
-  
-		  const content = resultResponse.data.analyzeResult.content;
-		  const responseObj = {
-			msg: "done",
-			data: content,
-			summary: content,
-			doc_id: documentId,
-			status: 200
-		  };
-		  resolve(responseObj);
-		})
-		.catch(error => {
-		  // Sin el error completo: axios incluye en el la clave y la direccion firmada del fichero.
-		  console.error("Error in analyzing document:", error.response?.status || error.message);
-		  reject(error);
-		});
-	});
-  }
-
-  module.exports = {
+module.exports = {
 	calliaClaro
   };

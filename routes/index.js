@@ -11,6 +11,7 @@ const apadrinaCtrl = require('../controllers/apadrina')
 const sponsorshipsCtrl = require('../controllers/sponsorships')
 const ambassadorsCtrl = require('../controllers/ambassadors')
 const cors = require('cors');
+const { limitByIp, limitTotal } = require('../services/rateLimit')
 
 const api = express.Router()
 const config= require('../config')
@@ -47,12 +48,17 @@ const whitelist = config.allowedOrigins;
     }
   };
 
+// Rutas que gastan en IA. La IP viaja en una cabecera que se puede falsear: el tope conjunto es el que acota el gasto.
+const WINDOW = 10 * 60 * 1000
+const limitQuestions = [limitByIp(40, WINDOW), limitTotal(300, WINDOW)]
+const limitDocuments = [limitByIp(10, WINDOW), limitTotal(40, WINDOW)]
+
 //services OPENAI
-api.post('/callopenai', corsWithOptions, checkApiKey, openAIserviceCtrl.callOpenAi)
-api.post('/callbook', corsWithOptions, checkApiKey, bookCtrl.callBook)
-api.post('/callguia', corsWithOptions, checkApiKey, bookCtrl.callguia)
-api.post('/calliaClaro', corsWithOptions, checkApiKey, iaClaroServiceCtrl.calliaClaro)
-api.post('/callevalgrado', corsWithOptions, checkApiKey, evalGradoCtrl.callEvalGrado)
+api.post('/callopenai', corsWithOptions, checkApiKey, limitQuestions, openAIserviceCtrl.callOpenAi)
+api.post('/callbook', corsWithOptions, checkApiKey, limitQuestions, bookCtrl.callBook)
+api.post('/callguia', corsWithOptions, checkApiKey, limitQuestions, bookCtrl.callguia)
+api.post('/calliaClaro', corsWithOptions, checkApiKey, limitDocuments, iaClaroServiceCtrl.calliaClaro)
+api.post('/callevalgrado', corsWithOptions, checkApiKey, limitDocuments, evalGradoCtrl.callEvalGrado)
 
 //Support
 api.post('/homesupport/', corsWithOptions, checkApiKey, supportCtrl.sendMsgLogoutSupport)
