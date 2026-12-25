@@ -48,7 +48,7 @@ describe('iaclaro', () => {
     expect(res.body.originalText).toBe('texto del informe medico');
     expect(posted[0].body).toBe(data);
     expect(axios.delete).toHaveBeenCalledTimes(1);
-    expect(posted.some((p) => p.url.includes('blob.core.windows.net'))).toBe(false);
+    expect(posted.filter((p) => !/documentintelligence|openai/.test(p.url))).toEqual([]);
     expect(logged.join('\n')).not.toContain('Ana');
   });
 
