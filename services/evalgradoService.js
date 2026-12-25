@@ -432,6 +432,7 @@ async function evaluateEvalGrado(questionnaire, filesLike, modelOptions = {}) {
 
 module.exports = {
   evaluateEvalGrado,
+  extractTextFromFile,
   normalizeFiles,
   _internal: {
     trimText,
