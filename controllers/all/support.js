@@ -70,7 +70,8 @@ async function verifyRecaptcha(token) {
             };
         }
     } catch (error) {
-        console.error('reCAPTCHA verification error:', error);
+        // El error de axios lleva el secreto de reCAPTCHA en la peticion
+        console.error('reCAPTCHA verification error:', error.message);
         return { valid: false, error: error.message };
     }
 }
