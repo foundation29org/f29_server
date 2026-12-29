@@ -52,6 +52,8 @@ const whitelist = config.allowedOrigins;
 const WINDOW = 10 * 60 * 1000
 const limitQuestions = [limitByIp(40, WINDOW), limitTotal(300, WINDOW)]
 const limitDocuments = [limitByIp(10, WINDOW), limitTotal(40, WINDOW)]
+const limitDiseaseDetail = [limitByIp(40, WINDOW), limitTotal(300, WINDOW)]
+const limitSignups = [limitByIp(5, WINDOW), limitTotal(100, WINDOW)]
 
 //services OPENAI
 api.post('/callopenai', corsWithOptions, checkApiKey, limitQuestions, openAIserviceCtrl.callOpenAi)
@@ -66,8 +68,8 @@ api.post('/homesupport/', corsWithOptions, checkApiKey, supportCtrl.sendMsgLogou
 // Apadrina campaign
 api.get('/apadrina/diseases', corsWithOptions, checkApiKey, apadrinaCtrl.getDiseases)
 api.get('/apadrina/diseases/random', corsWithOptions, checkApiKey, apadrinaCtrl.getRandomDisease)
-api.get('/apadrina/diseases/:code/detail', corsWithOptions, checkApiKey, apadrinaCtrl.getDiseaseDetail)
-api.post('/apadrina/ambassadors', corsWithOptions, checkApiKey, ambassadorsCtrl.createSignup)
+api.get('/apadrina/diseases/:code/detail', corsWithOptions, checkApiKey, limitDiseaseDetail, apadrinaCtrl.getDiseaseDetail)
+api.post('/apadrina/ambassadors', corsWithOptions, checkApiKey, limitSignups, ambassadorsCtrl.createSignup)
 
 // Apadrina sponsorships (Fase 2)
 api.post('/sponsorships', corsWithOptions, checkApiKey, sponsorshipsCtrl.createSponsorship)
