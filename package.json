@@ -32,13 +32,13 @@
     "brace-expansion@5": "5.0.12",
     "proxy-addr": "2.0.8",
     "express-handlebars": {
-      "glob": "^14.0.5"
+      "glob": "^15.0.14"
     },
     "nodemon": {
       "minimatch": "^11.0.22"
     },
     "jasmine": {
-      "glob": "^14.0.6"
+      "glob": "^15.0.14"
     }
   },
   "volta": {
