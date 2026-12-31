@@ -31,7 +31,8 @@ async function createSponsorship(payload = {}) {
   if (!diseaseCode || !/^\d+$/.test(diseaseCode)) {
     return { error: 'invalid_disease_code' }
   }
-  if (!donorEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail)) {
+  // The length goes first: a huge text made the expression block the server
+  if (!donorEmail || donorEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail)) {
     return { error: 'invalid_email' }
   }
   if (!amount) {
