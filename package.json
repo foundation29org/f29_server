@@ -33,6 +33,12 @@
     "proxy-addr": "2.0.8",
     "express-handlebars": {
       "glob": "^14.0.5"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.22"
+    },
+    "jasmine": {
+      "glob": "^14.0.6"
     }
   },
   "volta": {
