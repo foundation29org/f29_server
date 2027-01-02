@@ -53,6 +53,8 @@ const WINDOW = 10 * 60 * 1000
 const limitQuestions = [limitByIp(40, WINDOW), limitTotal(300, WINDOW)]
 const limitDocuments = [limitByIp(10, WINDOW), limitTotal(40, WINDOW)]
 const limitDiseaseDetail = [limitByIp(40, WINDOW), limitTotal(300, WINDOW)]
+// Joint limit only: the website calls through its own server, so the IP is not the visitor's
+const limitSponsorships = limitTotal(200, WINDOW)
 const limitSignups = [limitByIp(5, WINDOW), limitTotal(100, WINDOW)]
 
 //services OPENAI
@@ -72,7 +74,7 @@ api.get('/apadrina/diseases/:code/detail', corsWithOptions, checkApiKey, limitDi
 api.post('/apadrina/ambassadors', corsWithOptions, checkApiKey, limitSignups, ambassadorsCtrl.createSignup)
 
 // Apadrina sponsorships (Fase 2)
-api.post('/sponsorships', corsWithOptions, checkApiKey, sponsorshipsCtrl.createSponsorship)
+api.post('/sponsorships', corsWithOptions, checkApiKey, limitSponsorships, sponsorshipsCtrl.createSponsorship)
 api.get('/sponsorships/stats', corsWithOptions, checkApiKey, sponsorshipsCtrl.getStats)
 api.post('/sponsorships/webhook/donorbox', corsWithOptions, sponsorshipsCtrl.donorboxWebhook)
 
